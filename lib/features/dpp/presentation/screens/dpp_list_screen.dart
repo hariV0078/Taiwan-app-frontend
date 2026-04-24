@@ -114,7 +114,13 @@ class _InspectionsTab extends StatelessWidget {
       itemBuilder: (_, i) => _InspectionCard(
         inspection: items[i],
         onTap: () {
-          if (items[i].status != InspectionStatus.completed) {
+          if (items[i].status == InspectionStatus.pending) {
+            context.read<DppBloc>().add(DppStartInspection(items[i].id));
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text('Starting inspection cycle...', style: TextStyle(fontFamily: 'Outfit')),
+              backgroundColor: AppColors.primary,
+            ));
+          } else if (items[i].status == InspectionStatus.inProgress) {
             context.go('/dpp/${items[i].id}/qar');
           }
         },

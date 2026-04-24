@@ -32,3 +32,22 @@ class DppApproveInspection extends DppEvent {
   const DppApproveInspection(this.inspectionId);
   @override List<Object?> get props => [inspectionId];
 }
+
+class DppStartInspection extends DppEvent {
+  final String inspectionId;
+  const DppStartInspection(this.inspectionId);
+  @override List<Object?> get props => [inspectionId];
+}
+
+class DppGenerateAiSummary extends DppEvent {
+  final double visualScore;
+  final double samplingScore;
+  final double variancePct;
+  final bool integrityOk;
+  final String materialType;
+  const DppGenerateAiSummary({
+    required this.visualScore, required this.samplingScore,
+    required this.variancePct, required this.integrityOk,
+    required this.materialType,
+  });
+}

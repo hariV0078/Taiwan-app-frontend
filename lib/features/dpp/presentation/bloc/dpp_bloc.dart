@@ -11,6 +11,8 @@ class DppBloc extends Bloc<DppEvent, DppState> {
     on<DppLoadInspections>(_onLoadInspections);
     on<DppLoadDppById>(_onLoadDpp);
     on<DppSubmitQar>(_onSubmitQar);
+    on<DppStartInspection>(_onStartInspection);
+    on<DppGenerateAiSummary>(_onGenerateAiSummary);
     on<DppApproveInspection>(_onApprove);
   }
 
@@ -59,5 +61,26 @@ class DppBloc extends Bloc<DppEvent, DppState> {
   Future<void> _onApprove(DppApproveInspection event, Emitter<DppState> emit) async {
     await _repository.approveInspection(event.inspectionId);
     add(DppLoadInspections());
+  }
+
+  Future<void> _onStartInspection(DppStartInspection event, Emitter<DppState> emit) async {
+    await _repository.startInspection(event.inspectionId);
+    add(DppLoadInspections());
+  }
+
+  Future<void> _onGenerateAiSummary(DppGenerateAiSummary event, Emitter<DppState> emit) async {
+    emit(DppLoading());
+    try {
+      final summary = await _repository.generateAiQarSummary(
+        visualScore: event.visualScore,
+        samplingScore: event.samplingScore,
+        variancePct: event.variancePct,
+        integrityOk: event.integrityOk,
+        materialType: event.materialType,
+      );
+      emit(DppAiSummaryGenerated(summary));
+    } catch (_) {
+      emit(const DppError('Failed to generate AI summary'));
+    }
   }
 }

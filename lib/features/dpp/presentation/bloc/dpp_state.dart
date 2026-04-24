@@ -27,6 +27,12 @@ class DppQarSubmitted extends DppState {
   @override List<Object?> get props => [message];
 }
 
+class DppAiSummaryGenerated extends DppState {
+  final String summary;
+  const DppAiSummaryGenerated(this.summary);
+  @override List<Object?> get props => [summary];
+}
+
 class DppError extends DppState {
   final String message;
   const DppError(this.message);

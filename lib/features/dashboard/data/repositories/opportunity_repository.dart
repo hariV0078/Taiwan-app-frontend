@@ -1,6 +1,7 @@
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/network/dio_client.dart';
 import '../models/opportunity_model.dart';
+import '../models/trust_score_model.dart';
 
 class OpportunityRepository {
   final DioClient _client;
@@ -56,6 +57,31 @@ class OpportunityRepository {
     } catch (_) {
       await Future.delayed(const Duration(milliseconds: 300));
     }
+  }
+
+  Future<List<TrustScoreModel>> getTrustScores() async {
+    try {
+      final response = await _client.get(ApiConstants.trustScores);
+      final List<dynamic> data = response.data['trust_scores'] ?? [];
+      return data.map((json) => TrustScoreModel.fromJson(json as Map<String, dynamic>)).toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<Map<String, dynamic>> getSchedulerStatus() async {
+    try {
+      final response = await _client.get(ApiConstants.schedulerStatus);
+      return response.data['data'] as Map<String, dynamic>;
+    } catch (_) {
+      return {'is_running': false, 'interval': 0};
+    }
+  }
+
+  Future<void> triggerScheduler() async {
+    try {
+      await _client.post(ApiConstants.schedulerTrigger);
+    } catch (_) {}
   }
 
   static final List<OpportunityModel> _mockOpportunities = [

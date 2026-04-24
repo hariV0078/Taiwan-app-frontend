@@ -141,21 +141,45 @@ class InspectionModel extends Equatable {
   List<Object?> get props => [id, status];
 
   factory InspectionModel.fromJson(Map<String, dynamic> json) {
+    final backendStatus = json['status'] as String? ?? 'LOCKED';
+    InspectionStatus mobileStatus;
+    switch (backendStatus) {
+      case 'INSPECTING':
+        mobileStatus = InspectionStatus.inProgress;
+        break;
+      case 'VERIFIED':
+        mobileStatus = InspectionStatus.completed;
+        break;
+      case 'DISPUTED':
+        mobileStatus = InspectionStatus.disputed;
+        break;
+      case 'LOCKED':
+      default:
+        mobileStatus = InspectionStatus.pending;
+    }
+
     return InspectionModel(
       id: json['id'] as String,
-      dppId: json['dpp_id'] as String? ?? '',
-      materialType: json['material_type'] as String? ?? '',
-      sellerSite: json['seller_site'] as String? ?? '',
-      status: InspectionStatus.values.firstWhere(
-        (e) => e.name == (json['status'] as String? ?? 'pending'),
-        orElse: () => InspectionStatus.pending,
-      ),
-      scheduledAt: json['scheduled_at'] != null
-          ? DateTime.tryParse(json['scheduled_at'] as String) ?? DateTime.now()
+      dppId: json['listing_id'] as String? ?? '',
+      materialType: 'CircularX Managed Lot', // Backend doesn't return materialType in this model
+      sellerSite: 'Authorized Collection Center', // Backend doesn't return site in this model
+      status: mobileStatus,
+      scheduledAt: json['verified_at'] != null
+          ? DateTime.tryParse(json['verified_at'] as String) ?? DateTime.now()
           : DateTime.now(),
-      assignedInspector: json['assigned_inspector'] as String?,
-      qar: json['qar'] != null
-          ? QarModel.fromJson(json['qar'] as Map<String, dynamic>)
+      assignedInspector: 'Officer Charlie',
+      qar: json['qar_notes'] != null
+          ? QarModel(
+              inspectionId: json['id'] as String,
+              result: QarResult.approved,
+              visualInspectionScore: 100,
+              samplingScore: 100,
+              quantityVariancePct: 0,
+              packagingIntegrity: true,
+              inspectorNotes: json['qar_notes'] as String,
+              submittedAt: DateTime.now(),
+              inspectorSignature: json['qar_hash'] as String? ?? '',
+            )
           : null,
     );
   }

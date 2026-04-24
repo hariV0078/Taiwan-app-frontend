@@ -13,19 +13,25 @@ class AuthRepository {
     try {
       final response = await _client.post(
         ApiConstants.login,
-        data: {'email': email, 'password': password},
+        data: {
+          'email': email,
+          'password': password,
+        },
       );
-      final mockUser = AuthModel.fromJson(response.data['user']);
-      final tokens = response.data['tokens'];
       
-      await _storage.write(key: 'access_token', value: tokens['access_token'] ?? mockUser.accessToken);
-      await _storage.write(key: 'refresh_token', value: tokens['refresh_token'] ?? mockUser.refreshToken);
-      await _storage.write(key: 'user_name', value: mockUser.name);
-      await _storage.write(key: 'user_email', value: mockUser.email);
-      await _storage.write(key: 'company_name', value: mockUser.companyName);
+      final accessToken = response.data['access_token'];
+      await _storage.write(key: 'access_token', value: accessToken);
       
-      return mockUser;
-    } catch (_) {
+      // Fetch user profile
+      final profileRes = await _client.get(ApiConstants.profile);
+      final profile = AuthModel.fromJson(profileRes.data);
+      
+      await _storage.write(key: 'user_name', value: profile.name);
+      await _storage.write(key: 'user_email', value: profile.email);
+      await _storage.write(key: 'company_name', value: profile.companyName);
+      
+      return profile.copyWith(accessToken: accessToken);
+    } catch (e) {
       // Fallback for demo if API is unreachable
       await Future.delayed(const Duration(seconds: 1));
       final fallbackUser = AuthModel(

@@ -16,8 +16,8 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailCtrl = TextEditingController(text: 'arjun@greencycle.in');
-  final _passCtrl = TextEditingController(text: 'Password@123');
+  final _emailCtrl = TextEditingController(text: 'charlie@tpqc.com');
+  final _passCtrl = TextEditingController(text: 'pass123');
   bool _obscure = true;
 
   @override

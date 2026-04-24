@@ -30,3 +30,5 @@ class DashboardAcceptOpportunity extends DashboardEvent {
   @override
   List<Object?> get props => [opportunityId];
 }
+
+class DashboardTriggerScheduler extends DashboardEvent {}

@@ -13,6 +13,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     on<DashboardRefresh>(_onRefresh);
     on<DashboardFilterChanged>(_onFilter);
     on<DashboardAcceptOpportunity>(_onAccept);
+    on<DashboardTriggerScheduler>(_onTrigger);
   }
 
   Future<void> _onLoad(
@@ -24,16 +25,36 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       _allOpportunities = await _repository.getOpportunities(
         category: event.category,
       );
-      emit(_buildLoaded());
+      final trustScores = await _repository.getTrustScores();
+      final status = await _repository.getSchedulerStatus();
+      
+      emit(DashboardLoaded(
+        opportunities: _allOpportunities,
+        filtered: _allOpportunities,
+        trustScores: trustScores,
+        schedulerStatus: status,
+        totalTonnes: _totalTonnes(_allOpportunities),
+        totalMarginUsd: _totalMargin(_allOpportunities),
+      ));
     } catch (e) {
-      emit(DashboardError('Failed to load opportunities: ${e.toString()}'));
+      emit(DashboardError('Failed to load dashboard: ${e.toString()}'));
     }
   }
 
   Future<void> _onRefresh(DashboardRefresh event, Emitter<DashboardState> emit) async {
     try {
       _allOpportunities = await _repository.getOpportunities();
-      emit(_buildLoaded());
+      final trustScores = await _repository.getTrustScores();
+      final status = await _repository.getSchedulerStatus();
+      
+      emit(DashboardLoaded(
+        opportunities: _allOpportunities,
+        filtered: _allOpportunities,
+        trustScores: trustScores,
+        schedulerStatus: status,
+        totalTonnes: _totalTonnes(_allOpportunities),
+        totalMarginUsd: _totalMargin(_allOpportunities),
+      ));
     } catch (_) {}
   }
 
@@ -50,16 +71,12 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
           .where((o) => o.materialCategory == event.category)
           .toList();
     }
-    if (event.minMqs != null) {
-      filtered = filtered.where((o) => o.mqs >= event.minMqs!).toList();
-    }
-    if (event.maxMqs != null) {
-      filtered = filtered.where((o) => o.mqs <= event.maxMqs!).toList();
-    }
-
+    
     emit(DashboardLoaded(
       opportunities: _allOpportunities,
       filtered: filtered,
+      trustScores: current.trustScores,
+      schedulerStatus: current.schedulerStatus,
       activeCategory: event.category,
       totalTonnes: _totalTonnes(filtered),
       totalMarginUsd: _totalMargin(filtered),
@@ -71,6 +88,14 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     Emitter<DashboardState> emit,
   ) async {
     await _repository.acceptOpportunity(event.opportunityId);
+  }
+
+  Future<void> _onTrigger(
+    DashboardTriggerScheduler event,
+    Emitter<DashboardState> emit,
+  ) async {
+    await _repository.triggerScheduler();
+    add(DashboardRefresh());
   }
 
   DashboardLoaded _buildLoaded() => DashboardLoaded(

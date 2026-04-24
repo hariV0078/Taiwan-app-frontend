@@ -30,8 +30,8 @@ class AuthModel extends Equatable {
         name: json['name'] ?? '',
         email: json['email'] ?? '',
         role: json['role'] ?? 'broker',
-        companyName: json['company_name'] ?? '',
-        phone: json['phone'],
+        companyName: json['company'] ?? json['company_name'] ?? '',
+        phone: json['phone'] ?? json['country'], // Using country as phone if needed for demo
         accessToken: json['access_token'],
         refreshToken: json['refresh_token'],
         reputationScore: (json['reputation_score'] ?? 0.0).toDouble(),

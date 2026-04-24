@@ -59,6 +59,13 @@ class _QarScreenState extends State<QarScreen> {
             backgroundColor: AppColors.success,
           ));
         }
+        if (state is DppAiSummaryGenerated) {
+          _notesCtrl.text = state.summary;
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('AI Summary Generated', style: TextStyle(fontFamily: 'Outfit')),
+            backgroundColor: AppColors.secondary,
+          ));
+        }
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
@@ -245,10 +252,28 @@ class _QarScreenState extends State<QarScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Inspector Notes', style: TextStyle(
-                    fontFamily: 'Outfit', fontSize: 14, fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  )),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Inspector Notes', style: TextStyle(
+                        fontFamily: 'Outfit', fontSize: 14, fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      )),
+                      TextButton.icon(
+                        onPressed: () {
+                          context.read<DppBloc>().add(DppGenerateAiSummary(
+                            visualScore: _visualScore,
+                            samplingScore: _samplingScore,
+                            variancePct: _quantityVariance,
+                            integrityOk: _packagingIntegrity,
+                            materialType: "Lot Assessment",
+                          ));
+                        },
+                        icon: const Icon(Icons.auto_awesome, size: 14, color: AppColors.secondary),
+                        label: const Text('AI Draft', style: TextStyle(fontFamily: 'Outfit', fontSize: 12, color: AppColors.secondary)),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _notesCtrl,
