@@ -10,7 +10,8 @@ class NegotiationRepository {
   Future<List<NegotiationModel>> getActiveNegotiations() async {
     try {
       final response = await _client.get(ApiConstants.transactions);
-      final List<dynamic> data = response.data['negotiations'] ?? [];
+      // Backend returns a direct list of TransactionOut
+      final List<dynamic> data = response.data is List ? response.data : [];
       return data.map((json) => NegotiationModel.fromJson(json as Map<String, dynamic>)).toList();
     } catch (_) {
       // Fallback
@@ -22,7 +23,9 @@ class NegotiationRepository {
   Future<NegotiationModel> getNegotiationById(String id) async {
     try {
       final response = await _client.get(ApiConstants.transactionById(id));
-      return NegotiationModel.fromJson(response.data);
+      // Backend get detail returns {transaction: ..., audit_trail: ...}
+      final txData = response.data['transaction'] ?? response.data;
+      return NegotiationModel.fromJson(txData as Map<String, dynamic>);
     } catch (_) {
       // Fallback
       await Future.delayed(const Duration(milliseconds: 400));
@@ -33,9 +36,9 @@ class NegotiationRepository {
 
   Future<NegotiationModel> submitCounterOffer(String id, double price) async {
     try {
-      final response = await _client.patch(
-        ApiConstants.transactionById(id),
-        data: {'offered_price': price},
+      final response = await _client.post(
+        '${ApiConstants.transactionById(id)}/counter-offer',
+        data: {'counter_price': price},
       );
       return NegotiationModel.fromJson(response.data);
     } catch (_) {
@@ -58,9 +61,9 @@ class NegotiationRepository {
 
   Future<NegotiationModel> acceptProposal(String id) async {
     try {
-      final response = await _client.patch(
-        ApiConstants.transactionById(id),
-        data: {'action': 'accept'},
+      final response = await _client.post(
+        '${ApiConstants.transactionById(id)}/accept-price',
+        data: {},
       );
       return NegotiationModel.fromJson(response.data);
     } catch (_) {

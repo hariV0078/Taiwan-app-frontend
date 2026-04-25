@@ -43,7 +43,7 @@ class ApiConstants {
   static String placeBid(String auctionId) => '/broker/auctions/$auctionId/bid';
 
   // Deal Intelligence (Officer Dashboard)
-  static const String trustScores = '/scheduler/trust-scores';
+  static const String trustScores = '/deal-intelligence/trust-scores';
   static const String schedulerStatus = '/scheduler/status';
   static const String schedulerTrigger = '/scheduler/trigger';
 }

@@ -56,34 +56,41 @@ class NegotiationModel extends Equatable {
       : marketRef;
 
   factory NegotiationModel.fromJson(Map<String, dynamic> json) {
+    final statusStr = json['status'] as String? ?? 'MATCHED';
+    NegotiationStatus status;
+    switch (statusStr) {
+      case 'MATCHED': status = NegotiationStatus.open; break;
+      case 'BUYER_INTERESTED': status = NegotiationStatus.buyerInterested; break;
+      case 'PRICE_PROPOSED': status = NegotiationStatus.priceProposed; break;
+      case 'PRICE_COUNTERED': status = NegotiationStatus.priceCountered; break;
+      case 'AGREED': status = NegotiationStatus.agreed; break;
+      case 'LOCKED': status = NegotiationStatus.locked; break;
+      case 'VERIFIED': status = NegotiationStatus.completed; break;
+      case 'RELEASED': status = NegotiationStatus.completed; break;
+      case 'DISPUTED': status = NegotiationStatus.disputed; break;
+      default: status = NegotiationStatus.open;
+    }
+
     return NegotiationModel(
       id: json['id'] as String,
       listingId: json['listing_id'] as String? ?? '',
       materialType: json['material_type'] as String? ?? '',
-      quantityTonnes: (json['quantity_tonnes'] as num?)?.toDouble() ?? 0.0,
-      mqs: (json['mqs'] as num?)?.toInt() ?? 0,
-      sellerFloor: (json['seller_floor'] as num?)?.toDouble() ?? 0.0,
-      buyerCeiling: (json['buyer_ceiling'] as num?)?.toDouble() ?? 0.0,
-      marketRef: (json['market_ref'] as num?)?.toDouble() ?? 0.0,
-      proposedPrice: (json['proposed_price'] as num?)?.toDouble(),
-      agreedPrice: (json['agreed_price'] as num?)?.toDouble(),
-      brokerFee: (json['broker_fee'] as num?)?.toDouble(),
-      status: NegotiationStatus.values.firstWhere(
-        (e) => e.name == (json['status'] as String? ?? 'open'),
-        orElse: () => NegotiationStatus.open,
-      ),
-      sellerName: json['seller_name'] as String? ?? '',
-      buyerName: json['buyer_name'] as String? ?? '',
-      expiresAt: json['expires_at'] != null
-          ? DateTime.tryParse(json['expires_at'] as String)
-          : null,
-      shelfLifeDaysRemaining:
-          (json['shelf_life_days_remaining'] as num?)?.toInt() ?? 0,
-      offerHistory: (json['offer_history'] as List<dynamic>? ?? [])
-          .map((e) => OfferModel.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      zopaGapReason: json['zopa_gap_reason'] as String?,
-      zopaExists: json['zopa_exists'] as bool? ?? false,
+      quantityTonnes: (json['quantity_kg'] as num?)?.toDouble() ?? 0.0 / 1000.0,
+      mqs: (json['confidence_score'] as num?)?.toDouble() != null 
+          ? ((json['confidence_score'] as num).toDouble() * 100).toInt() 
+          : 85,
+      sellerFloor: (json['initial_proposed_price'] as num?)?.toDouble() ?? 0.0,
+      buyerCeiling: (json['agreed_price_per_kg'] as num?)?.toDouble() ?? 0.0,
+      marketRef: (json['initial_proposed_price'] as num?)?.toDouble() ?? 0.0,
+      proposedPrice: (json['initial_proposed_price'] as num?)?.toDouble(),
+      agreedPrice: (json['agreed_price_per_kg'] as num?)?.toDouble(),
+      brokerFee: (json['platform_fee'] as num?)?.toDouble(),
+      status: status,
+      sellerName: json['seller_name'] as String? ?? 'System Seller',
+      buyerName: 'Circular Buyer',
+      shelfLifeDaysRemaining: 15,
+      offerHistory: [], // Backend transcript mapping would go here
+      zopaExists: true,
     );
   }
 
