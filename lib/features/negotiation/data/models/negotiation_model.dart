@@ -75,7 +75,7 @@ class NegotiationModel extends Equatable {
       id: json['id'] as String,
       listingId: json['listing_id'] as String? ?? '',
       materialType: json['material_type'] as String? ?? '',
-      quantityTonnes: (json['quantity_kg'] as num?)?.toDouble() ?? 0.0 / 1000.0,
+      quantityTonnes: ((json['quantity_kg'] as num?)?.toDouble() ?? 0.0) / 1000.0,
       mqs: (json['confidence_score'] as num?)?.toDouble() != null 
           ? ((json['confidence_score'] as num).toDouble() * 100).toInt() 
           : 85,
